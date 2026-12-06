@@ -1,4 +1,4 @@
-
+/torrent_file/
 *.torrent
 /__pycache__/
 /downloads/

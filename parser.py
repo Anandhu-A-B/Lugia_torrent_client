@@ -1,6 +1,6 @@
 # In this file we write helper functions to parse .torrent data
 import pprint
-
+from pathlib import Path
 def parse_int(data, i):
     assert data[i] == ord('i')
     i += 1
@@ -85,8 +85,17 @@ def bencode(data):
     else:
         raise ValueError(f"Unsupported type for bencoding: {type(data)}")
     
-with open('Steins;Gate Complete Collection 1080p 10Bit BDRip Dual-Audio Opus 5.1 X265 [NRN].torrent', 'rb') as f:
+torrent_dir = Path(__file__).resolve().parent / "torrent_file"
+torrent_files = list(torrent_dir.glob("*.torrent"))
+
+if not torrent_files:
+    raise FileNotFoundError("No torrent file found in torrent_file directory.")
+
+torrent_file = torrent_files[0]
+
+with open(torrent_file, 'rb') as f:
     torrent_data = f.read()
 
-#decoded = bdecode(torrent_data)
-#pprint.pprint(decoded[b'info'])
+# decoded = bdecode(torrent_data)
+# pprint.pprint(decoded[b'info'])
+

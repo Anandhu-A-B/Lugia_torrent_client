@@ -1,17 +1,23 @@
 
 import asyncio
-
+from pathlib import Path
 from get_peers import get_peers_from_tracker
 from connect_to_peers_async import TorrentDownloader
 
 
 async def main():
-
+    """
     torrent_file = (
         'Steins;Gate Complete Collection 1080p 10Bit '
         'BDRip Dual-Audio Opus 5.1 X265 [NRN].torrent'
     )
-
+    """
+    torrent_dir = Path(__file__).resolve().parent/"torrent_file"
+    torrent_files = list(torrent_dir.glob("*.torrent"))
+    if not torrent_files:
+        print("No torrent file found in torrent_file directory")
+        return
+    torrent_file = str(torrent_files[0])
     output_dir = "downloads"
 
     # Initialize downloader before contacting tracker
