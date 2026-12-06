@@ -28,4 +28,3 @@ except FileNotFoundError:
     print(f"the file {torrent_file} was not found")
 except ValueError as e:
     print(f"Error {e}")
-
