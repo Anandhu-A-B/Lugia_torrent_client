@@ -1,4 +1,4 @@
-# Luke Torrent Client
+# Lugia Torrent Client
 
 A Python-based BitTorrent client built from scratch using `asyncio` and standard library networking/hashing primitives.
 
