@@ -2,3 +2,4 @@
 *.torrent
 /__pycache__/
 /downloads/
+/completed_torrents/

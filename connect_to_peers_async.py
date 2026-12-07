@@ -137,6 +137,15 @@ class AsyncBitTorrentPeer:
             self.peer_interested = False
         elif msg_id == 4:
             piece_index = struct.unpack(">I", payload)[0]
+            byte_index = piece_index // 8
+            bit_index = 7 - (piece_index % 8)
+            if self.bitfield is None:
+                self.bitfield = bytearray(byte_index + 1)
+            elif isinstance(self.bitfield, bytes):
+                self.bitfield = bytearray(self.bitfield)
+            if byte_index >= len(self.bitfield):
+                self.bitfield.extend(b'\x00' * (byte_index + 1 - len(self.bitfield)))
+            self.bitfield[byte_index] |= (1 << bit_index)
         elif msg_id == 5:
             self.bitfield = payload
             print(f"✓ Received bitfield from {self.ip}:{self.port}")
@@ -519,11 +528,9 @@ async def download_from_peers_async(
     return success
 
 
-from get_peers import get_peers_from_tracker
-
-
 # Example usage
 if __name__ == "__main__":
+    from get_peers import get_peers_from_tracker
 
     async def main():
 

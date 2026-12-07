@@ -1,3 +1,4 @@
+from pathlib import Path
 from parser import bdecode,bencode
 import hashlib
 import pprint
@@ -16,15 +17,16 @@ def calculate_info_hash(torrent_file_path):
     info_hash=hashlib.sha1(info_bencoded).digest()
     return info_hash
 
-try:
-    torrent_file='Steins;Gate Complete Collection 1080p 10Bit BDRip Dual-Audio Opus 5.1 X265 [NRN].torrent'
-    with open(torrent_file,'rb') as f:
-        torrent_data = f.read()
-    info_hash=calculate_info_hash(torrent_file)
-    print("info hash:",info_hash.hex())
-    print("info hash (raw bytes):",info_hash)
-
-except FileNotFoundError:
-    print(f"the file {torrent_file} was not found")
-except ValueError as e:
-    print(f"Error {e}")
+if __name__ == "__main__":
+    torrent_dir = Path(__file__).resolve().parent / "torrent_file"
+    torrent_files = list(torrent_dir.glob("*.torrent"))
+    if not torrent_files:
+        print("No torrent file found in torrent_file directory")
+    else:
+        torrent_file = str(torrent_files[0])
+        try:
+            info_hash = calculate_info_hash(torrent_file)
+            print("info hash:", info_hash.hex())
+            print("info hash (raw bytes):", info_hash)
+        except ValueError as e:
+            print(f"Error {e}")

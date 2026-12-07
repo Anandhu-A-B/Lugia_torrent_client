@@ -85,17 +85,18 @@ def bencode(data):
     else:
         raise ValueError(f"Unsupported type for bencoding: {type(data)}")
     
-torrent_dir = Path(__file__).resolve().parent / "torrent_file"
-torrent_files = list(torrent_dir.glob("*.torrent"))
+if __name__ == "__main__":
+    torrent_dir = Path(__file__).resolve().parent / "torrent_file"
+    torrent_files = list(torrent_dir.glob("*.torrent"))
 
-if not torrent_files:
-    raise FileNotFoundError("No torrent file found in torrent_file directory.")
+    if not torrent_files:
+        raise FileNotFoundError("No torrent file found in torrent_file directory.")
 
-torrent_file = torrent_files[0]
+    torrent_file = torrent_files[0]
 
-with open(torrent_file, 'rb') as f:
-    torrent_data = f.read()
+    with open(torrent_file, 'rb') as f:
+        torrent_data = f.read()
 
-# decoded = bdecode(torrent_data)
-# pprint.pprint(decoded[b'info'])
+    decoded = bdecode(torrent_data)
+    pprint.pprint(decoded[b'info'])
 
