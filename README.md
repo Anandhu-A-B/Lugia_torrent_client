@@ -23,7 +23,7 @@ The client supports **resuming interrupted or partially completed downloads** fr
 | `main.py` | Entry point; locates the `.torrent` file in `torrent_file/`, initializes `TorrentDownloader`, checks if the download is already complete, fetches peers from the tracker, and runs the async download loop. |
 | `parser.py` | Implements `bdecode` and `bencode` for parsing `.torrent` metadata and tracker responses, and re-encoding the `info` dictionary. |
 | `hashing.py` | Standalone utility (`calculate_info_hash`) for computing the SHA-1 `info_hash` of a `.torrent` file. |
-| `get_peers.py` | Contacts the HTTP tracker (`get_peers_from_tracker`) with URL-encoded `info_hash`, `peer_id`, `left`, and `compact=1`, and parses both compact (6-byte IPv4+port) and non-compact peer lists. |
+| `get_peers.py` | Contacts HTTP/HTTPS and UDP (BEP 15) trackers (`get_peers_from_tracker`), falls back across `announce` and `announce-list` URLs, and parses compact (6-byte IPv4+port) and non-compact peer lists. |
 | `connect_to_peers_async.py` | Core asynchronous download engine (`AsyncBitTorrentPeer`, `TorrentDownloader`, `download_piece_from_peer`) managing concurrent peer connections and piece distribution. |
 | `resume_manager.py` | `DiskPieceManager` for file pre-allocation, multi-file contiguous byte-range I/O, startup SHA-1 verification, piece commits, and bitfield generation. |
 | `connect_to_peer.py` | Synchronous single-peer prototype (`BitTorrentPeer`) implementing the basic BitTorrent wire protocol. |
@@ -41,8 +41,10 @@ The client supports **resuming interrupted or partially completed downloads** fr
    - `verify_existing_data()` checks all pieces on initialization; `commit_piece()` validates piece length and SHA-1 digest before writing and calling `os.fsync()`.
 
 3. **Tracker Discovery (`get_peers.py`)**
-   - Sends an HTTP `GET` request to the `announce` URL with `info_hash`, `peer_id` (`-PY0001-` + 12 random bytes), `port=6881`, `left`, `compact=1`, `event=started`, and `numwant=50`.
-   - Decodes the bencoded tracker response and extracts `(ip, port)` tuples.
+   - `get_tracker_urls()` collects the primary `announce` URL and any backup tiers from `announce-list`, deduplicating them in order.
+   - `get_peers_from_tracker()` iterates through the available trackers until a non-empty, deduplicated list of `(ip, port)` tuples is returned, using `info_hash`, `peer_id` (`-PY0001-` + 12 random bytes), `port=6881`, `left`, `compact=1`, `event=started`, and `numwant=50`.
+   - **HTTP/HTTPS trackers (`get_http_peers`)**: Sends an HTTP `GET` request, decodes the bencoded response, and parses either compact (`parse_compact_peers`) or non-compact peer lists.
+   - **UDP trackers (`get_udp_peers`, BEP 15)**: Performs the two-step UDP connect and announce handshake over `SOCK_DGRAM`, validates transaction IDs and action codes (`validate_udp_response`), and unpacks compact peer addresses.
 
 4. **Asynchronous Peer Wire Protocol (`connect_to_peers_async.py`)**
    - `TorrentDownloader` spawns up to `max_peers` (default `50` in `main.py`) concurrent `peer_worker` tasks.
